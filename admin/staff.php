@@ -31,6 +31,9 @@ if (empty($_SESSION['usermail'])) {
 
 <body>
     <div class="addroomsection">
+        <?php
+        $allowedStaffWork = array("Manager", "Cook", "Helper", "cleaner", "weighter");
+        ?>
         <form action="" method="POST">
             <label for="troom">Name :</label>
             <input type="text" name="staffname" class="form-control">
@@ -50,14 +53,17 @@ if (empty($_SESSION['usermail'])) {
 
         <?php
         if (isset($_POST['addstaff'])) {
-            $staffname = mysqli_real_escape_string($conn, $_POST['staffname']);
-            $staffwork = mysqli_real_escape_string($conn, $_POST['staffwork']);
+            $staffname = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['staffname'], 30));
+            $staffwork = sanitize_allowlisted_value($_POST['staffwork'], $allowedStaffWork);
 
-            $sql = "INSERT INTO staff(name,work) VALUES ('$staffname', '$staffwork')";
-            $result = mysqli_query($conn, $sql);
+            if ($staffname !== '' && $staffwork !== '') {
+                $staffwork = mysqli_real_escape_string($conn, $staffwork);
+                $sql = "INSERT INTO staff(name,work) VALUES ('$staffname', '$staffwork')";
+                $result = mysqli_query($conn, $sql);
 
-            if ($result) {
-                header("Location: staff.php");
+                if ($result) {
+                    header("Location: staff.php");
+                }
             }
         }
         ?>

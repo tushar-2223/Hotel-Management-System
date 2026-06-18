@@ -108,6 +108,11 @@ if (empty($_SESSION['usermail'])) {
 
         <?php       
         // <!-- room availablity start-->
+        $sta = "NotConfirm";
+        $allowedRoomTypes = array("Superior Room", "Deluxe Room", "Guest House", "Single Room");
+        $allowedBedTypes = array("Single", "Double", "Triple", "Quad", "None");
+        $allowedRoomCounts = array("1");
+        $allowedMealTypes = array("Room only", "Breakfast", "Half Board", "Full Board");
 
         $rsql ="select * from room";
         $rre= mysqli_query($conn,$rsql);
@@ -206,18 +211,18 @@ if (empty($_SESSION['usermail'])) {
         <!-- ==== room book php ====-->
         <?php       
             if (isset($_POST['guestdetailsubmit'])) {
-                $Name = mysqli_real_escape_string($conn, $_POST['Name']);
-                $Email = mysqli_real_escape_string($conn, $_POST['Email']);
-                $Country = mysqli_real_escape_string($conn, $_POST['Country']);
-                $Phone = mysqli_real_escape_string($conn, $_POST['Phone']);
-                $RoomType = mysqli_real_escape_string($conn, $_POST['RoomType']);
-                $Bed = mysqli_real_escape_string($conn, $_POST['Bed']);
-                $NoofRoom = mysqli_real_escape_string($conn, $_POST['NoofRoom']);
-                $Meal = mysqli_real_escape_string($conn, $_POST['Meal']);
-                $cin = mysqli_real_escape_string($conn, $_POST['cin']);
-                $cout = mysqli_real_escape_string($conn, $_POST['cout']);
+                $Name = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Name'], 50));
+                $Email = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Email'], 50));
+                $Country = sanitize_allowlisted_value($_POST['Country'], $countries);
+                $Phone = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Phone'], 30));
+                $RoomType = sanitize_allowlisted_value($_POST['RoomType'], $allowedRoomTypes);
+                $Bed = sanitize_allowlisted_value($_POST['Bed'], $allowedBedTypes);
+                $NoofRoom = sanitize_allowlisted_value($_POST['NoofRoom'], $allowedRoomCounts);
+                $Meal = sanitize_allowlisted_value($_POST['Meal'], $allowedMealTypes);
+                $cin = sanitize_date_value($_POST['cin']);
+                $cout = sanitize_date_value($_POST['cout']);
 
-                if($Name == "" || $Email == "" || $Country == ""){
+                if($Name == "" || $Email == "" || $Country == "" || $Phone == "" || $RoomType == "" || $Bed == "" || $NoofRoom == "" || $Meal == "" || $cin == "" || $cout == ""){
                     echo "<script>swal({
                         title: 'Fill the proper details',
                         icon: 'error',
@@ -225,7 +230,14 @@ if (empty($_SESSION['usermail'])) {
                     </script>";
                 }
                 else{
-                    $sta = "NotConfirm";
+                    $Country = mysqli_real_escape_string($conn, sanitize_limited_text($Country, 30));
+                    $RoomType = mysqli_real_escape_string($conn, $RoomType);
+                    $Bed = mysqli_real_escape_string($conn, $Bed);
+                    $NoofRoom = mysqli_real_escape_string($conn, $NoofRoom);
+                    $Meal = mysqli_real_escape_string($conn, $Meal);
+                    $sta = mysqli_real_escape_string($conn, sanitize_limited_text($sta, 30));
+                    $cin = mysqli_real_escape_string($conn, $cin);
+                    $cout = mysqli_real_escape_string($conn, $cout);
                     $sql = "INSERT INTO roombook(Name,Email,Country,Phone,RoomType,Bed,NoofRoom,Meal,cin,cout,stat,nodays) VALUES ('$Name','$Email','$Country','$Phone','$RoomType','$Bed','$NoofRoom','$Meal','$cin','$cout','$sta',datediff('$cout','$cin'))";
                     $result = mysqli_query($conn, $sql);
 

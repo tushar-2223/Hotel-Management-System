@@ -29,18 +29,34 @@ $displayEmail = htmlspecialchars($Email ?? '', ENT_QUOTES, 'UTF-8');
 $displayPhone = htmlspecialchars($Phone ?? '', ENT_QUOTES, 'UTF-8');
 $displayCin = htmlspecialchars($cin ?? '', ENT_QUOTES, 'UTF-8');
 $displayCout = htmlspecialchars($cout ?? '', ENT_QUOTES, 'UTF-8');
+$allowedRoomTypes = array("Superior Room", "Deluxe Room", "Guest House", "Single Room");
+$allowedBedTypes = array("Single", "Double", "Triple", "Quad", "None");
+$allowedRoomCounts = array("1");
+$allowedMealTypes = array("Room only", "Breakfast", "Half Board", "Full Board");
 
 if (isset($_POST['guestdetailedit'])) {
-    $EditName = mysqli_real_escape_string($conn, $_POST['Name']);
-    $EditEmail = mysqli_real_escape_string($conn, $_POST['Email']);
-    $EditCountry = mysqli_real_escape_string($conn, $_POST['Country']);
-    $EditPhone = mysqli_real_escape_string($conn, $_POST['Phone']);
-    $EditRoomType = mysqli_real_escape_string($conn, $_POST['RoomType']);
-    $EditBed = mysqli_real_escape_string($conn, $_POST['Bed']);
-    $EditNoofRoom = mysqli_real_escape_string($conn, $_POST['NoofRoom']);
-    $EditMeal = mysqli_real_escape_string($conn, $_POST['Meal']);
-    $Editcin = mysqli_real_escape_string($conn, $_POST['cin']);
-    $Editcout = mysqli_real_escape_string($conn, $_POST['cout']);
+    $EditName = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Name'], 50));
+    $EditEmail = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Email'], 50));
+    $EditCountry = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Country'], 30));
+    $EditPhone = mysqli_real_escape_string($conn, sanitize_limited_text($_POST['Phone'], 30));
+    $EditRoomType = sanitize_allowlisted_value($_POST['RoomType'], $allowedRoomTypes);
+    $EditBed = sanitize_allowlisted_value($_POST['Bed'], $allowedBedTypes);
+    $EditNoofRoom = sanitize_allowlisted_value($_POST['NoofRoom'], $allowedRoomCounts);
+    $EditMeal = sanitize_allowlisted_value($_POST['Meal'], $allowedMealTypes);
+    $Editcin = sanitize_date_value($_POST['cin']);
+    $Editcout = sanitize_date_value($_POST['cout']);
+
+    if ($EditName === '' || $EditEmail === '' || $EditCountry === '' || $EditPhone === '' || $EditRoomType === '' || $EditBed === '' || $EditNoofRoom === '' || $EditMeal === '' || $Editcin === '' || $Editcout === '') {
+        header("Location:roombook.php");
+        exit();
+    }
+
+    $EditRoomType = mysqli_real_escape_string($conn, $EditRoomType);
+    $EditBed = mysqli_real_escape_string($conn, $EditBed);
+    $EditNoofRoom = mysqli_real_escape_string($conn, $EditNoofRoom);
+    $EditMeal = mysqli_real_escape_string($conn, $EditMeal);
+    $Editcin = mysqli_real_escape_string($conn, $Editcin);
+    $Editcout = mysqli_real_escape_string($conn, $Editcout);
 
     $sql = "UPDATE roombook SET Name = '$EditName',Email = '$EditEmail',Country='$EditCountry',Phone='$EditPhone',RoomType='$EditRoomType',Bed='$EditBed',NoofRoom='$EditNoofRoom',Meal='$EditMeal',cin='$Editcin',cout='$Editcout',nodays = datediff('$Editcout','$Editcin') WHERE id = '$id'";
 
@@ -107,15 +123,19 @@ if (isset($_POST['guestdetailedit'])) {
     $psql ="Select * from roombook where id = '$id'";
     $presult = mysqli_query($conn,$psql);
     $prow=mysqli_fetch_array($presult);
-    $Editnoofday = $prow['nodays'];
+    $Editnoofday = sanitize_int_value($prow['nodays']);
+    $EditNoofRoomInt = sanitize_int_value($EditNoofRoom);
 
-    $editttot = $type_of_room*$Editnoofday * $EditNoofRoom;
-    $editmepr = $type_of_meal*$Editnoofday;
-    $editbtot = $type_of_bed*$Editnoofday;
+    $editttot = sanitize_float_value($type_of_room * $Editnoofday * $EditNoofRoomInt);
+    $editmepr = sanitize_float_value($type_of_meal * $Editnoofday);
+    $editbtot = sanitize_float_value($type_of_bed * $Editnoofday);
 
-    $editfintot = $editttot + $editmepr + $editbtot;
+    $editfintot = sanitize_float_value($editttot + $editmepr + $editbtot);
 
-    $psql = "UPDATE payment SET Name = '$EditName',Email = '$EditEmail',RoomType='$EditRoomType',Bed='$EditBed',NoofRoom='$EditNoofRoom',Meal='$EditMeal',cin='$Editcin',cout='$Editcout',noofdays = '$Editnoofday',roomtotal = '$editttot',bedtotal = '$editbtot',mealtotal = '$editmepr',finaltotal = '$editfintot' WHERE id = '$id'";
+    $PaymentName = mysqli_real_escape_string($conn, sanitize_limited_text($EditName, 30));
+    $PaymentEmail = mysqli_real_escape_string($conn, sanitize_limited_text($EditEmail, 30));
+
+    $psql = "UPDATE payment SET Name = '$PaymentName',Email = '$PaymentEmail',RoomType='$EditRoomType',Bed='$EditBed',NoofRoom=$EditNoofRoomInt,Meal='$EditMeal',cin='$Editcin',cout='$Editcout',noofdays = $Editnoofday,roomtotal = $editttot,bedtotal = $editbtot,mealtotal = $editmepr,finaltotal = $editfintot WHERE id = '$id'";
 
     $paymentresult = mysqli_query($conn,$psql);
 

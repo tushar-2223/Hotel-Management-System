@@ -29,8 +29,7 @@ while($row=mysqli_fetch_array($re))
 
 if (!empty($stat) && $stat == "NotConfirm")
 {
-    $st = "Confirm";
-    $st = mysqli_real_escape_string($conn, $st);
+    $st = mysqli_real_escape_string($conn, sanitize_limited_text("Confirm", 30));
 
     $sql = "UPDATE roombook SET stat = '$st' WHERE id = '$id'";
     $result = mysqli_query($conn,$sql);
@@ -94,27 +93,23 @@ if (!empty($stat) && $stat == "NotConfirm")
             $type_of_meal=$type_of_bed * 4;
         }
                                                             
-        $ttot = $type_of_room *  $noofday * $NoofRoom;
-        $mepr = $type_of_meal *  $noofday;
-        $btot = $type_of_bed * $noofday;
+        $NoofRoom = sanitize_int_value($NoofRoom);
+        $noofday = sanitize_int_value($noofday);
+        $ttot = sanitize_float_value($type_of_room * $noofday * $NoofRoom);
+        $mepr = sanitize_float_value($type_of_meal * $noofday);
+        $btot = sanitize_float_value($type_of_bed * $noofday);
 
-        $fintot = $ttot + $mepr + $btot;
+        $fintot = sanitize_float_value($ttot + $mepr + $btot);
 
-        $Name = mysqli_real_escape_string($conn, $Name);
-        $Email = mysqli_real_escape_string($conn, $Email);
-        $RoomType = mysqli_real_escape_string($conn, $RoomType);
-        $Bed = mysqli_real_escape_string($conn, $Bed);
-        $NoofRoom = mysqli_real_escape_string($conn, $NoofRoom);
-        $cin = mysqli_real_escape_string($conn, $cin);
-        $cout = mysqli_real_escape_string($conn, $cout);
-        $Meal = mysqli_real_escape_string($conn, $Meal);
-        $noofday = mysqli_real_escape_string($conn, $noofday);
-        $ttot = mysqli_real_escape_string($conn, $ttot);
-        $btot = mysqli_real_escape_string($conn, $btot);
-        $mepr = mysqli_real_escape_string($conn, $mepr);
-        $fintot = mysqli_real_escape_string($conn, $fintot);
+        $Name = mysqli_real_escape_string($conn, sanitize_limited_text($Name, 30));
+        $Email = mysqli_real_escape_string($conn, sanitize_limited_text($Email, 30));
+        $RoomType = mysqli_real_escape_string($conn, sanitize_limited_text($RoomType, 30));
+        $Bed = mysqli_real_escape_string($conn, sanitize_limited_text($Bed, 30));
+        $cin = mysqli_real_escape_string($conn, sanitize_date_value($cin));
+        $cout = mysqli_real_escape_string($conn, sanitize_date_value($cout));
+        $Meal = mysqli_real_escape_string($conn, sanitize_limited_text($Meal, 30));
 
-        $psql = "INSERT INTO payment(id,Name,Email,RoomType,Bed,NoofRoom,cin,cout,noofdays,roomtotal,bedtotal,meal,mealtotal,finaltotal) VALUES ('$id', '$Name', '$Email', '$RoomType', '$Bed', '$NoofRoom', '$cin', '$cout', '$noofday', '$ttot', '$btot', '$Meal', '$mepr', '$fintot')";
+        $psql = "INSERT INTO payment(id,Name,Email,RoomType,Bed,NoofRoom,cin,cout,noofdays,roomtotal,bedtotal,meal,mealtotal,finaltotal) VALUES ('$id', '$Name', '$Email', '$RoomType', '$Bed', $NoofRoom, '$cin', '$cout', $noofday, $ttot, $btot, '$Meal', $mepr, $fintot)";
 
         mysqli_query($conn,$psql);
 

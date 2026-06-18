@@ -25,6 +25,10 @@ if (empty($_SESSION['usermail'])) {
 
 <body>
     <div class="addroomsection">
+        <?php
+        $allowedRoomTypes = array("Superior Room", "Deluxe Room", "Guest House", "Single Room");
+        $allowedBedTypes = array("Single", "Double", "Triple", "Quad", "None");
+        ?>
         <form action="" method="POST">
             <label for="troom">Type of Room :</label>
             <select name="troom" class="form-control">
@@ -42,7 +46,7 @@ if (empty($_SESSION['usermail'])) {
                 <option value="Double">Double</option>
                 <option value="Triple">Triple</option>
                 <option value="Quad">Quad</option>
-                <option value="Triple">None</option>
+                <option value="None">None</option>
             </select>
 
             <button type="submit" class="btn btn-success" name="addroom">Add Room</button>
@@ -50,14 +54,19 @@ if (empty($_SESSION['usermail'])) {
 
         <?php
         if (isset($_POST['addroom'])) {
-            $typeofroom = mysqli_real_escape_string($conn, $_POST['troom']);
-            $typeofbed = mysqli_real_escape_string($conn, $_POST['bed']);
+            $typeofroom = sanitize_allowlisted_value($_POST['troom'], $allowedRoomTypes);
+            $typeofbed = sanitize_allowlisted_value($_POST['bed'], $allowedBedTypes);
 
-            $sql = "INSERT INTO room(type,bedding) VALUES ('$typeofroom', '$typeofbed')";
-            $result = mysqli_query($conn, $sql);
+            if ($typeofroom !== '' && $typeofbed !== '') {
+                $typeofroom = mysqli_real_escape_string($conn, $typeofroom);
+                $typeofbed = mysqli_real_escape_string($conn, $typeofbed);
 
-            if ($result) {
-                header("Location: room.php");
+                $sql = "INSERT INTO room(type,bedding) VALUES ('$typeofroom', '$typeofbed')";
+                $result = mysqli_query($conn, $sql);
+
+                if ($result) {
+                    header("Location: room.php");
+                }
             }
         }
         ?>
