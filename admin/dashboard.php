@@ -1,6 +1,10 @@
 <?php
     session_start();
     include '../config.php';
+    if (empty($_SESSION['usermail'])) {
+        header("Location: ../index.php");
+        exit();
+    }
 
     // roombook
     $roombooksql ="Select * from roombook";
@@ -38,15 +42,16 @@
 <?php 	
 					$query = "SELECT * FROM payment";
 					$result = mysqli_query($conn, $query);
-					$chart_data = '';
+					$chart_data = array();
 					$tot = 0;
 					while($row = mysqli_fetch_array($result))
 					{
-              $chart_data .= "{ date:'".$row["cout"]."', profit:".$row["finaltotal"]*10/100 ."}, ";
+              $chart_data[] = array(
+                  "date" => $row["cout"],
+                  "profit" => $row["finaltotal"] * 10 / 100
+              );
               $tot = $tot + $row["finaltotal"]*10/100;
 					}
-
-					$chart_data = substr($chart_data, 0, -2);
 				
 ?>
 
@@ -134,7 +139,7 @@
 <script>
 Morris.Bar({
  element : 'profitchart',
- data:[<?php echo $chart_data;?>],
+ data:<?php echo json_encode($chart_data, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>,
  xkey:'date',
  ykeys:['profit'],
  labels:['Profit'],

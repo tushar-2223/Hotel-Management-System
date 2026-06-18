@@ -1,8 +1,13 @@
 <?php
 
+session_start();
 include '../config.php';
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit();
+}
 
-$id = $_GET['id'];
+$id = (int)$_GET['id'];
 
 $sql ="Select * from roombook where id = '$id'";
 $re = mysqli_query($conn,$sql);
@@ -22,10 +27,10 @@ while($row=mysqli_fetch_array($re))
     $stat = $row['stat'];
 }
 
-
-if($stat == "NotConfirm")
+if (!empty($stat) && $stat == "NotConfirm")
 {
     $st = "Confirm";
+    $st = mysqli_real_escape_string($conn, $st);
 
     $sql = "UPDATE roombook SET stat = '$st' WHERE id = '$id'";
     $result = mysqli_query($conn,$sql);
@@ -94,6 +99,20 @@ if($stat == "NotConfirm")
         $btot = $type_of_bed * $noofday;
 
         $fintot = $ttot + $mepr + $btot;
+
+        $Name = mysqli_real_escape_string($conn, $Name);
+        $Email = mysqli_real_escape_string($conn, $Email);
+        $RoomType = mysqli_real_escape_string($conn, $RoomType);
+        $Bed = mysqli_real_escape_string($conn, $Bed);
+        $NoofRoom = mysqli_real_escape_string($conn, $NoofRoom);
+        $cin = mysqli_real_escape_string($conn, $cin);
+        $cout = mysqli_real_escape_string($conn, $cout);
+        $Meal = mysqli_real_escape_string($conn, $Meal);
+        $noofday = mysqli_real_escape_string($conn, $noofday);
+        $ttot = mysqli_real_escape_string($conn, $ttot);
+        $btot = mysqli_real_escape_string($conn, $btot);
+        $mepr = mysqli_real_escape_string($conn, $mepr);
+        $fintot = mysqli_real_escape_string($conn, $fintot);
 
         $psql = "INSERT INTO payment(id,Name,Email,RoomType,Bed,NoofRoom,cin,cout,noofdays,roomtotal,bedtotal,meal,mealtotal,finaltotal) VALUES ('$id', '$Name', '$Email', '$RoomType', '$Bed', '$NoofRoom', '$cin', '$cout', '$noofday', '$ttot', '$btot', '$Meal', '$mepr', '$fintot')";
 

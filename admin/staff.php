@@ -1,6 +1,10 @@
 <?php
 session_start();
 include '../config.php';
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -46,8 +50,8 @@ include '../config.php';
 
         <?php
         if (isset($_POST['addstaff'])) {
-            $staffname = $_POST['staffname'];
-            $staffwork = $_POST['staffwork'];
+            $staffname = mysqli_real_escape_string($conn, $_POST['staffname']);
+            $staffwork = mysqli_real_escape_string($conn, $_POST['staffwork']);
 
             $sql = "INSERT INTO staff(name,work) VALUES ('$staffname', '$staffwork')";
             $result = mysqli_query($conn, $sql);
@@ -68,11 +72,13 @@ include '../config.php';
         ?>
         <?php
         while ($row = mysqli_fetch_array($re)) {
+                $staffName = htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8');
+                $staffWork = htmlspecialchars($row['work'], ENT_QUOTES, 'UTF-8');
                 echo "<div class='roombox'>
 						<div class='text-center no-boder'>
                             <i class='fa fa-users fa-5x'></i>
-							<h3>" . $row['name'] . "</h3>
-                            <div class='mb-1'>" . $row['work'] . "</div>
+							<h3>" . $staffName . "</h3>
+                            <div class='mb-1'>" . $staffWork . "</div>
                             <a href='staffdelete.php?id=". $row['id'] ."'><button class='btn btn-danger'>Delete</button></a>
 						</div>
                     </div>";

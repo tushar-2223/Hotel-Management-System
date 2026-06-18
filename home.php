@@ -156,16 +156,16 @@ if($usermail == true){
         <!-- ==== room book php ====-->
         <?php       
             if (isset($_POST['guestdetailsubmit'])) {
-                $Name = $_POST['Name'];
-                $Email = $_POST['Email'];
-                $Country = $_POST['Country'];
-                $Phone = $_POST['Phone'];
-                $RoomType = $_POST['RoomType'];
-                $Bed = $_POST['Bed'];
-                $NoofRoom = $_POST['NoofRoom'];
-                $Meal = $_POST['Meal'];
-                $cin = $_POST['cin'];
-                $cout = $_POST['cout'];
+                $Name = mysqli_real_escape_string($conn, $_POST['Name']);
+                $Email = mysqli_real_escape_string($conn, $_POST['Email']);
+                $Country = mysqli_real_escape_string($conn, $_POST['Country']);
+                $Phone = mysqli_real_escape_string($conn, $_POST['Phone']);
+                $RoomType = mysqli_real_escape_string($conn, $_POST['RoomType']);
+                $Bed = mysqli_real_escape_string($conn, $_POST['Bed']);
+                $NoofRoom = mysqli_real_escape_string($conn, $_POST['NoofRoom']);
+                $Meal = mysqli_real_escape_string($conn, $_POST['Meal']);
+                $cin = mysqli_real_escape_string($conn, $_POST['cin']);
+                $cout = mysqli_real_escape_string($conn, $_POST['cout']);
 
                 if($Name == "" || $Email == "" || $Country == ""){
                     echo "<script>swal({

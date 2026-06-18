@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (empty($_SESSION['usermail'])) {
+	header("Location: ../index.php");
+	exit();
+}
+?>
 <html>
 
 <head>
@@ -383,7 +390,7 @@
 	ob_start();
 	include '../config.php';
 
-	$id = $_GET['id'];
+	$id = (int)$_GET['id'];
 
 	$sql = "select * from payment where id = '$id' ";
 	$re = mysqli_query($conn, $sql);
@@ -402,6 +409,12 @@
 		$fintot = $row['finaltotal'];
 		$days = $row['noofdays'];
 	}
+
+	$displayName = htmlspecialchars($Name, ENT_QUOTES, 'UTF-8');
+	$displayRoomType = htmlspecialchars($troom, ENT_QUOTES, 'UTF-8');
+	$displayBed = htmlspecialchars($bed, ENT_QUOTES, 'UTF-8');
+	$displayMeal = htmlspecialchars($meal, ENT_QUOTES, 'UTF-8');
+	$displayCout = htmlspecialchars($cout, ENT_QUOTES, 'UTF-8');
 
 	$type_of_room = 0;
 	if ($troom == "Superior Room") {
@@ -448,7 +461,7 @@
 	<article>
 		<h1>Recipient</h1>
 		<address>
-			<p><?php echo $Name ?> <br></p>
+			<p><?php echo $displayName ?> <br></p>
 		</address>
 		<table class="meta">
 			<tr>
@@ -457,7 +470,7 @@
 			</tr>
 			<tr>
 				<th><span>Date</span></th>
-				<td><span><?php echo $cout; ?> </span></td>
+				<td><span><?php echo $displayCout; ?> </span></td>
 			</tr>
 
 		</table>
@@ -473,21 +486,21 @@
 			</thead>
 			<tbody>
 				<tr>
-					<td><span><?php echo $troom; ?></span></td>
+					<td><span><?php echo $displayRoomType; ?></span></td>
 					<td><span><?php echo $days; ?> </span></td>
 					<td><span data-prefix>₹</span><span><?php echo $type_of_room; ?></span></td>
 					<td><span><?php echo $nroom; ?> </span></td>
 					<td><span data-prefix>₹</span><span><?php echo $ttot; ?></span></td>
 				</tr>
 				<tr>
-					<td><span><?php echo $bed; ?> Bed </span></td>
+					<td><span><?php echo $displayBed; ?> Bed </span></td>
 					<td><span><?php echo $days; ?></span></td>
 					<td><span data-prefix>₹</span><span><?php echo $type_of_bed; ?></span></td>
 					<td><span><?php echo $nroom; ?> </span></td>
 					<td><span data-prefix>₹</span><span><?php echo $btot; ?></span></td>
 				</tr>
 				<tr>
-					<td><span><?php echo $meal; ?> </span></td>
+					<td><span><?php echo $displayMeal; ?> </span></td>
 					<td><span><?php echo $days; ?></span></td>
 					<td><span data-prefix>₹</span><span><?php echo $type_of_meal ?></span></td>
 					<td><span><?php echo $nroom; ?> </span></td>

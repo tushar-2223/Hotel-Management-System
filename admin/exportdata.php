@@ -1,6 +1,11 @@
 <?php
 
+session_start();
 include '../config.php';
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit();
+}
 
 $sqlq = "SELECT * FROM roombook";
 $result = mysqli_query($conn,$sqlq);
@@ -22,7 +27,14 @@ if(isset($_POST["exportexcel"]))
                 echo implode("\t",array_keys($record)) . "\n";
                 $show_coloumn = true;
             }
-            echo implode("\t", array_values($record)) . "\n";
+            $safeRecord = array_map(function ($value) {
+                $value = (string)$value;
+                if ($value !== '' && in_array($value[0], array('=', '+', '-', '@'), true)) {
+                    $value = "'" . $value;
+                }
+                return $value;
+            }, array_values($record));
+            echo implode("\t", $safeRecord) . "\n";
         }
     }
     exit;
