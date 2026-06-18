@@ -1,6 +1,10 @@
 <?php
 session_start();
 include '../config.php';
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -21,6 +25,10 @@ include '../config.php';
 
 <body>
     <div class="addroomsection">
+        <?php
+        $allowedRoomTypes = array("Superior Room", "Deluxe Room", "Guest House", "Single Room");
+        $allowedBedTypes = array("Single", "Double", "Triple", "Quad", "None");
+        ?>
         <form action="" method="POST">
             <label for="troom">Type of Room :</label>
             <select name="troom" class="form-control">
@@ -38,7 +46,7 @@ include '../config.php';
                 <option value="Double">Double</option>
                 <option value="Triple">Triple</option>
                 <option value="Quad">Quad</option>
-                <option value="Triple">None</option>
+                <option value="None">None</option>
             </select>
 
             <button type="submit" class="btn btn-success" name="addroom">Add Room</button>
@@ -46,14 +54,19 @@ include '../config.php';
 
         <?php
         if (isset($_POST['addroom'])) {
-            $typeofroom = $_POST['troom'];
-            $typeofbed = $_POST['bed'];
+            $typeofroom = sanitize_allowlisted_value($_POST['troom'], $allowedRoomTypes);
+            $typeofbed = sanitize_allowlisted_value($_POST['bed'], $allowedBedTypes);
 
-            $sql = "INSERT INTO room(type,bedding) VALUES ('$typeofroom', '$typeofbed')";
-            $result = mysqli_query($conn, $sql);
+            if ($typeofroom !== '' && $typeofbed !== '') {
+                $typeofroom = mysqli_real_escape_string($conn, $typeofroom);
+                $typeofbed = mysqli_real_escape_string($conn, $typeofbed);
 
-            if ($result) {
-                header("Location: room.php");
+                $sql = "INSERT INTO room(type,bedding) VALUES ('$typeofroom', '$typeofbed')";
+                $result = mysqli_query($conn, $sql);
+
+                if ($result) {
+                    header("Location: room.php");
+                }
             }
         }
         ?>
@@ -67,12 +80,14 @@ include '../config.php';
         <?php
         while ($row = mysqli_fetch_array($re)) {
             $id = $row['type'];
+            $roomType = htmlspecialchars($row['type'], ENT_QUOTES, 'UTF-8');
+            $bedding = htmlspecialchars($row['bedding'], ENT_QUOTES, 'UTF-8');
             if ($id == "Superior Room") {
                 echo "<div class='roombox roomboxsuperior'>
 						<div class='text-center no-boder'>
                             <i class='fa-solid fa-bed fa-4x mb-2'></i>
-							<h3>" . $row['type'] . "</h3>
-                            <div class='mb-1'>" . $row['bedding'] . "</div>
+							<h3>" . $roomType . "</h3>
+                            <div class='mb-1'>" . $bedding . "</div>
                             <a href='roomdelete.php?id=". $row['id'] ."'><button class='btn btn-danger'>Delete</button></a>
 						</div>
                     </div>";
@@ -80,8 +95,8 @@ include '../config.php';
                 echo "<div class='roombox roomboxdelux'>
                         <div class='text-center no-boder'>
                         <i class='fa-solid fa-bed fa-4x mb-2'></i>
-                        <h3>" . $row['type'] . "</h3>
-                        <div class='mb-1'>" . $row['bedding'] . "</div>
+                        <h3>" . $roomType . "</h3>
+                        <div class='mb-1'>" . $bedding . "</div>
                         <a href='roomdelete.php?id=". $row['id'] ."'><button class='btn btn-danger'>Delete</button></a>
                     </div>
                     </div>";
@@ -89,8 +104,8 @@ include '../config.php';
                 echo "<div class='roombox roomboguest'>
                 <div class='text-center no-boder'>
                 <i class='fa-solid fa-bed fa-4x mb-2'></i>
-							<h3>" . $row['type'] . "</h3>
-                            <div class='mb-1'>" . $row['bedding'] . "</div>
+							<h3>" . $roomType . "</h3>
+                            <div class='mb-1'>" . $bedding . "</div>
                             <a href='roomdelete.php?id=". $row['id'] ."'><button class='btn btn-danger'>Delete</button></a>
 					</div>
             </div>";
@@ -98,8 +113,8 @@ include '../config.php';
                 echo "<div class='roombox roomboxsingle'>
                         <div class='text-center no-boder'>
                         <i class='fa-solid fa-bed fa-4x mb-2'></i>
-                        <h3>" . $row['type'] . "</h3>
-                        <div class='mb-1'>" . $row['bedding'] . "</div>
+                        <h3>" . $roomType . "</h3>
+                        <div class='mb-1'>" . $bedding . "</div>
                         <a href='roomdelete.php?id=". $row['id'] ."'><button class='btn btn-danger'>Delete</button></a>
                     </div>
                     </div>";

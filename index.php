@@ -70,8 +70,8 @@ function prepareAndExecute($conn, $sql, $params)
                 <!-- User Login -->
                 <?php
                 if (isset($_POST['user_login_submit'])) {
-                    $email = $_POST['Email'];
-                    $password = $_POST['Password'];
+                    $email = sanitize_limited_text($_POST['Email'], 50);
+                    $password = sanitize_limited_text($_POST['Password'], 50);
                     $sql = "SELECT * FROM signup WHERE Email = ? AND Password = BINARY ?";
                     $stmt = prepareAndExecute($conn, $sql, [$email, $password]);
                     $result = $stmt->get_result();
@@ -107,8 +107,8 @@ function prepareAndExecute($conn, $sql, $params)
                 <!-- Employee Login -->
                 <?php
                 if (isset($_POST['Emp_login_submit'])) {
-                    $email = $_POST['Emp_Email'];
-                    $password = $_POST['Emp_Password'];
+                    $email = sanitize_limited_text($_POST['Emp_Email'], 50);
+                    $password = sanitize_limited_text($_POST['Emp_Password'], 50);
                     $sql = "SELECT * FROM emp_login WHERE Emp_Email = ? AND Emp_Password = BINARY ?";
                     $stmt = prepareAndExecute($conn, $sql, [$email, $password]);
                     $result = $stmt->get_result();
@@ -138,10 +138,10 @@ function prepareAndExecute($conn, $sql, $params)
             <!-- Sign Up -->
             <?php
             if (isset($_POST['user_signup_submit'])) {
-                $username = $_POST['Username'];
-                $email = $_POST['Email'];
-                $password = $_POST['Password'];
-                $cpassword = $_POST['CPassword'];
+                $username = sanitize_limited_text($_POST['Username'], 50);
+                $email = sanitize_limited_text($_POST['Email'], 50);
+                $password = sanitize_limited_text($_POST['Password'], 50);
+                $cpassword = sanitize_limited_text($_POST['CPassword'], 50);
 
                 if ($username == "" || $email == "" || $password == "") {
                     echo "<script>swal({ title: 'Fill the proper details', icon: 'error', });</script>";

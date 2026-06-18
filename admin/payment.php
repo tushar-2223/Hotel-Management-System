@@ -1,6 +1,10 @@
 <?php
     session_start();
     include '../config.php';
+    if (empty($_SESSION['usermail'])) {
+        header("Location: ../index.php");
+        exit();
+    }
 
 
 ?>
@@ -57,24 +61,37 @@
             <tbody>
             <?php
             while ($res = mysqli_fetch_array($paymantresult)) {
+                $paymentId = (int)$res['id'];
+                $paymentName = htmlspecialchars($res['Name'], ENT_QUOTES, 'UTF-8');
+                $paymentRoomType = htmlspecialchars($res['RoomType'], ENT_QUOTES, 'UTF-8');
+                $paymentBed = htmlspecialchars($res['Bed'], ENT_QUOTES, 'UTF-8');
+                $paymentCin = htmlspecialchars($res['cin'], ENT_QUOTES, 'UTF-8');
+                $paymentCout = htmlspecialchars($res['cout'], ENT_QUOTES, 'UTF-8');
+                $paymentNoOfDays = htmlspecialchars($res['noofdays'], ENT_QUOTES, 'UTF-8');
+                $paymentNoOfRoom = htmlspecialchars($res['NoofRoom'], ENT_QUOTES, 'UTF-8');
+                $paymentMeal = htmlspecialchars($res['meal'], ENT_QUOTES, 'UTF-8');
+                $paymentRoomTotal = htmlspecialchars($res['roomtotal'], ENT_QUOTES, 'UTF-8');
+                $paymentBedTotal = htmlspecialchars($res['bedtotal'], ENT_QUOTES, 'UTF-8');
+                $paymentMealTotal = htmlspecialchars($res['mealtotal'], ENT_QUOTES, 'UTF-8');
+                $paymentFinalTotal = htmlspecialchars($res['finaltotal'], ENT_QUOTES, 'UTF-8');
             ?>
                 <tr>
-                    <td><?php echo $res['id'] ?></td>
-                    <td><?php echo $res['Name'] ?></td>
-                    <td><?php echo $res['RoomType'] ?></td>
-                    <td><?php echo $res['Bed'] ?></td>
-					<td><?php echo $res['cin'] ?></td>
-                    <td><?php echo $res['cout'] ?></td>
-					<td><?php echo $res['noofdays'] ?></td>
-                    <td><?php echo $res['NoofRoom'] ?></td>
-                    <td><?php echo $res['meal'] ?></td>
-                    <td><?php echo $res['roomtotal'] ?></td>
-					<td><?php echo $res['bedtotal'] ?></td>
-					<td><?php echo $res['mealtotal'] ?></td>
-					<td><?php echo $res['finaltotal'] ?></td>
+                    <td><?php echo $paymentId ?></td>
+                    <td><?php echo $paymentName ?></td>
+                    <td><?php echo $paymentRoomType ?></td>
+                    <td><?php echo $paymentBed ?></td>
+					<td><?php echo $paymentCin ?></td>
+                    <td><?php echo $paymentCout ?></td>
+					<td><?php echo $paymentNoOfDays ?></td>
+                    <td><?php echo $paymentNoOfRoom ?></td>
+                    <td><?php echo $paymentMeal ?></td>
+                    <td><?php echo $paymentRoomTotal ?></td>
+					<td><?php echo $paymentBedTotal ?></td>
+					<td><?php echo $paymentMealTotal ?></td>
+					<td><?php echo $paymentFinalTotal ?></td>
                     <td class="action">
-                        <a href="invoiceprint.php?id= <?php echo $res['id']?>"><button class="btn btn-primary"><i class="fa-solid fa-print"></i>Print</button></a>
-						<a href="paymantdelete.php?id=<?php echo $res['id']?>"><button class="btn btn-danger">Delete</button></a>
+                        <a href="invoiceprint.php?id=<?php echo $paymentId ?>"><button class="btn btn-primary"><i class="fa-solid fa-print"></i>Print</button></a>
+						<a href="paymantdelete.php?id=<?php echo $paymentId ?>"><button class="btn btn-danger">Delete</button></a>
                     </td>
                 </tr>
             <?php
