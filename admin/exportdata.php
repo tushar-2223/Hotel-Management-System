@@ -1,6 +1,11 @@
 <?php
 
 include '../config.php';
+session_start();
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit;
+}
 
 $sqlq = "SELECT * FROM roombook";
 $result = mysqli_query($conn,$sqlq);
