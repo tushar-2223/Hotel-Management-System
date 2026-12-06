@@ -1,9 +1,14 @@
 <?php
 
 include '../config.php';
+session_start();
+if (empty($_SESSION['usermail'])) {
+    header("Location: ../index.php");
+    exit;
+}
 
 // fetch room data
-$id = $_GET['id'];
+$id = (int) $_GET['id'];
 
 $sql ="Select * from roombook where id = '$id'";
 $re = mysqli_query($conn,$sql);
